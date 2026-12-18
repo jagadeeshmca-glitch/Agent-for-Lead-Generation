@@ -130,21 +130,12 @@ svg {
 }
 
 .brand-mark {
-  display: grid;
+  display: block;
   width: 39px;
   height: 39px;
   flex: 0 0 39px;
-  place-items: center;
-  border: 1px solid rgba(192, 170, 255, 0.3);
+  object-fit: cover;
   border-radius: 13px;
-  background: linear-gradient(145deg, #a987ff, #6941cb 78%);
-  color: white;
-  box-shadow: 0 8px 22px rgba(129, 87, 231, 0.28);
-}
-
-.brand-mark svg {
-  width: 22px;
-  height: 22px;
 }
 
 .brand-name {

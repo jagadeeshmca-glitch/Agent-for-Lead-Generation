@@ -12,7 +12,7 @@ function setToken(token) {
 
 function logout() {
   localStorage.removeItem('leadgen_token');
-  window.location.href = 'login.html';
+  window.location.replace('login.html');
 }
 
 function initializeTheme() {
@@ -51,7 +51,7 @@ function switchAuthTab(mode) {
   document.getElementById('tabRegister').setAttribute('aria-selected', String(mode === 'register'));
   document.getElementById('nameGroup').classList.toggle('hidden', mode !== 'register');
   document.getElementById('nameInput').required = mode === 'register';
-  document.getElementById('passwordInput').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
+  document.getElementById('passwordInput').autocomplete = 'off';
   document.getElementById('authSubmitBtn').innerHTML = mode === 'login'
     ? 'Sign in <span aria-hidden="true">→</span>'
     : 'Create account <span aria-hidden="true">→</span>';
@@ -82,6 +82,14 @@ async function apiRequest(path, options = {}) {
 // Login page logic
 const authForm = document.getElementById('authForm');
 if (authForm) {
+  const clearAuthFields = () => {
+    document.getElementById('emailInput').value = '';
+    document.getElementById('passwordInput').value = '';
+  };
+
+  clearAuthFields();
+  window.addEventListener('pageshow', clearAuthFields);
+
   if (getToken()) {
     window.location.href = 'index.html';
   }

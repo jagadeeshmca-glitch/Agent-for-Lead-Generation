@@ -2,12 +2,16 @@ const cheerio = require('cheerio');
 
 const SEARCH_TIMEOUT_MS = 9000;
 const SEARCH_ENDPOINTS = [
-  'https://lite.duckduckgo.com/lite/',
-  'https://html.duckduckgo.com/html/'
+  { name: 'DuckDuckGo Lite', url: 'https://lite.duckduckgo.com/lite/' },
+  { name: 'DuckDuckGo HTML', url: 'https://html.duckduckgo.com/html/' },
+  { name: 'Bing', url: 'https://www.bing.com/search' },
+  { name: 'Google', url: 'https://www.google.com/search' }
 ];
 
 const blockedHosts = new Set([
   'duckduckgo.com',
+  'bing.com',
+  'google.com',
   'linkedin.com',
   'clutch.co',
   'yelp.com',
@@ -20,59 +24,81 @@ function extractCandidates(html, baseUrl, count) {
   const $ = cheerio.load(html);
   const candidates = [];
   const seen = new Set();
+  const resultLinks = [];
 
-  $('a.result-link, a.result__a').each((_, element) => {
-    if (candidates.length >= count) return false;
+  $('a.result-link, a.result__a, li.b_algo h2 a').each((_, element) => {
+    resultLinks.push(element);
+  });
+  $('h3').each((_, heading) => {
+    const link = $(heading).closest('a').get(0);
+    if (link) resultLinks.push(link);
+  });
+
+  for (const element of resultLinks) {
+    if (candidates.length >= count) break;
 
     const title = $(element).text().trim();
     const href = $(element).attr('href');
-    if (!title || !href) return;
+    if (!title || !href) continue;
 
     try {
       const resultUrl = new URL(href, baseUrl);
-      const destination = resultUrl.searchParams.get('uddg');
+      let destination =
+        resultUrl.searchParams.get('uddg') ||
+        resultUrl.searchParams.get('url') ||
+        resultUrl.searchParams.get('q');
+      const bingDestination = resultUrl.searchParams.get('u');
+      if (!destination && bingDestination?.startsWith('a1')) {
+        destination = Buffer.from(bingDestination.slice(2), 'base64').toString('utf8');
+      }
       const parsed = new URL(destination || resultUrl.href);
-      if (!['http:', 'https:'].includes(parsed.protocol)) return;
+      if (!['http:', 'https:'].includes(parsed.protocol)) continue;
 
       const hostname = parsed.hostname.toLowerCase();
-      if ([...blockedHosts].some((host) => hostname === host || hostname.endsWith(`.${host}`))) return;
+      if ([...blockedHosts].some((host) => hostname === host || hostname.endsWith(`.${host}`))) continue;
 
       const website = parsed.origin;
-      if (seen.has(website)) return;
+      if (seen.has(website)) continue;
 
       seen.add(website);
       candidates.push({ title, website });
     } catch {
-      return;
+      continue;
     }
-  });
+  }
 
   return candidates;
 }
 
-async function searchEndpoint(endpoint, query, count) {
-  const url = new URL(endpoint);
+async function searchEndpoint(provider, query, count) {
+  const url = new URL(provider.url);
   url.searchParams.set('q', query);
 
-  const response = await fetch(url, {
-    headers: {
-      'User-Agent': 'Mozilla/5.0 (compatible; LeadAgentBot/1.0)',
-      Accept: 'text/html,application/xhtml+xml'
-    },
-    signal: AbortSignal.timeout(SEARCH_TIMEOUT_MS)
-  });
+  try {
+    const response = await fetch(url, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (compatible; LeadAgentBot/1.0)',
+        Accept: 'text/html,application/xhtml+xml'
+      },
+      signal: AbortSignal.timeout(SEARCH_TIMEOUT_MS)
+    });
 
-  if (!response.ok) {
-    throw new Error(`Search provider returned HTTP ${response.status}.`);
+    if (!response.ok) {
+      throw new Error(`Search provider returned HTTP ${response.status}.`);
+    }
+
+    const html = await response.text();
+    const candidates = extractCandidates(html, url, count);
+    if (!candidates.length) {
+      throw new Error('Search provider returned no company results.');
+    }
+
+    return candidates;
+  } catch (error) {
+    const providerError = new Error(`${provider.name}: ${error.message}`, { cause: error });
+    providerError.name = error?.name || 'Error';
+    throw providerError;
   }
-
-  const html = await response.text();
-  const candidates = extractCandidates(html, url, count);
-  if (!candidates.length) {
-    throw new Error('Search provider returned no company results.');
-  }
-
-  return candidates;
 }
 
 function isTimeoutError(error) {
@@ -85,9 +111,9 @@ async function searchCandidates(niche, location, count = 6) {
   try {
     console.log('[Discovery] Searching:', niche, location);
 
-    // Try both DuckDuckGo result formats at once; the first usable response wins.
+    // Try all providers at once; the first usable result format wins.
     const candidates = await Promise.any(
-      SEARCH_ENDPOINTS.map((endpoint) => searchEndpoint(endpoint, query, count))
+      SEARCH_ENDPOINTS.map((provider) => searchEndpoint(provider, query, count))
     );
 
     console.log('[Discovery] Candidates found:', candidates.length);

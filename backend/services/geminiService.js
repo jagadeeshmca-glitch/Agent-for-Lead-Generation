@@ -12,7 +12,7 @@ function getClient() {
   const configuredTimeout = Number(process.env.GEMINI_TIMEOUT_MS);
   const timeout = Number.isFinite(configuredTimeout) && configuredTimeout > 0
     ? configuredTimeout
-    : 22000;
+    : 60000;
 
   return new GoogleGenAI({
     apiKey,

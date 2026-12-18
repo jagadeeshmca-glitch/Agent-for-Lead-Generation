@@ -5,7 +5,16 @@ const { searchCandidates } = require('../services/discoveryService');
 const { inspectWebsite } = require('../services/websiteService');
 const { discoverAndQualifyLeads } = require('../services/geminiService');
 
+function isTimeoutError(error) {
+  return error?.name === 'TimeoutError' ||
+    error?.name === 'AbortError' ||
+    error?.statusCode === 504 ||
+    /timed? ?out|timeout/i.test(String(error?.message || ''));
+}
+
 async function runDiscovery(req, res, next) {
+  let stage = 'request validation';
+
   try {
     // 1. Validate request
     const errors = validateDiscoveryPayload(req.body);
@@ -31,6 +40,7 @@ async function runDiscovery(req, res, next) {
     console.log('[Discovery] Requested count:', count);
 
     // 3. Search for candidate companies
+    stage = 'company search';
     const candidates = await searchCandidates(niche, location, count);
 
     console.log('[Discovery] Candidates received:', candidates.length);
@@ -44,6 +54,7 @@ async function runDiscovery(req, res, next) {
     }
 
     // 4. Inspect candidate websites
+    stage = 'website inspection';
     const scrapedPages = await Promise.all(
       candidates.map(async (candidate) => {
         try {
@@ -67,6 +78,7 @@ async function runDiscovery(req, res, next) {
     console.log('[Discovery] Websites inspected:', scrapedPages.length);
 
     // 5. Qualify leads using Gemini
+    stage = 'AI lead scoring';
     const qualified = await discoverAndQualifyLeads({
       niche,
       location,
@@ -90,6 +102,7 @@ async function runDiscovery(req, res, next) {
     const savedLeads = [];
 
     if (saveToDb && req.user && qualified.length) {
+      stage = 'database save';
       for (const lead of qualified) {
         const inserted = await pool.query(
           `INSERT INTO leads
@@ -136,7 +149,23 @@ async function runDiscovery(req, res, next) {
     });
 
   } catch (err) {
-    console.error('\n[Discovery] ERROR:', err.message);
+    console.error(`\n[Discovery] ERROR during ${stage}:`, err.message);
+
+    if (isTimeoutError(err)) {
+      const timeoutMessages = {
+        'company search': 'Company search timed out across the available search providers. Please try again.',
+        'AI lead scoring': `AI lead scoring timed out after ${process.env.GEMINI_TIMEOUT_MS || 60000} ms. Please try again.`,
+        'database save': 'Saving leads timed out. Check the database connection and try again.'
+      };
+      const timeoutError = new Error(
+        timeoutMessages[stage] || `${stage} timed out. Please try again.`
+      );
+      timeoutError.name = 'StageTimeoutError';
+      timeoutError.statusCode = 504;
+      timeoutError.cause = err;
+      return next(timeoutError);
+    }
+
     return next(err);
   }
 }

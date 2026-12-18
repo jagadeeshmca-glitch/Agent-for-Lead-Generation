@@ -31,7 +31,9 @@ function errorHandler(err, _req, res, _next) {
     message =
       'Gemini API quota or rate limit exceeded. Check the API quota and billing in Google AI Studio, then try again.';
   } else if (isTimeoutError) {
-    message = 'An external service took too long to respond. Please try again in a moment.';
+    message = err.name === 'StageTimeoutError'
+      ? err.message
+      : 'An external service took too long to respond. Please try again in a moment.';
   }
 
   console.error('[Error]', err);

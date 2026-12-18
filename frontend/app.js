@@ -166,7 +166,7 @@ if (discoveryForm) {
     const statusEl = document.getElementById('agentStatus');
     const btn = document.getElementById('runAgentBtn');
     btn.disabled = true;
-    statusEl.textContent = 'Searching, inspecting websites, and scoring leads. This can take up to about 40 seconds.';
+    statusEl.textContent = 'Searching, inspecting websites, and scoring leads. This can take up to about 100 seconds.';
 
     const payload = {
       niche: document.getElementById('nicheInput').value.trim(),

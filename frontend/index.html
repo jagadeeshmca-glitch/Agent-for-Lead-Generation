@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0c0b12" />
+  <title>Overview | Leadflow</title>
+  <script>
+    try {
+      document.documentElement.dataset.theme = localStorage.getItem('leadgen_theme') || 'dark';
+    } catch {
+      document.documentElement.dataset.theme = 'dark';
+    }
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="dashboard-page">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand-link" href="index.html" aria-label="Leadflow home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 2.8 14.5 9.5 21.2 12l-6.7 2.5L12 21.2l-2.5-6.7L2.8 12l6.7-2.5L12 2.8Z" fill="currentColor" />
+            <circle cx="18.8" cy="5.2" r="1.5" fill="currentColor" opacity=".65" />
+          </svg>
+        </span>
+        <span class="brand-name">leadflow<span class="brand-period">.</span><small>INTELLIGENCE</small></span>
+      </a>
+
+      <p class="sidebar-label">WORKSPACE</p>
+      <nav class="primary-nav" aria-label="Main navigation">
+        <a class="nav-link active" href="#overview">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" /><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" /></svg>
+          <span>Overview</span>
+        </a>
+        <a class="nav-link" href="#discover">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.5 4.5M10.8 7.7v6.2m-3.1-3.1h6.2" /></svg>
+          <span>Discover leads</span>
+        </a>
+        <a class="nav-link" href="#leads">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14A1.5 1.5 0 0 1 20.5 6v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18V6A1.5 1.5 0 0 1 5 4.5Z" /><path d="M8 9h8m-8 4h8m-8 4h4" /></svg>
+          <span>Lead library</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-note">
+          <span class="note-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z" fill="currentColor" /></svg>
+          </span>
+          <strong>Make every lead count</strong>
+          <span>Find the right companies and start better conversations.</span>
+        </div>
+        <div class="sidebar-caption">Your focused workspace for smarter prospecting.</div>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <header class="topbar">
+        <div class="breadcrumb"><span>Workspace</span><span class="breadcrumb-separator">/</span><strong>Overview</strong></div>
+        <div class="topbar-actions">
+          <button type="button" id="themeToggle" class="theme-toggle" aria-label="Switch to light mode">
+            <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.7" /><path d="M12 2.5v2m0 15v2m9.5-9.5h-2m-15 0h-2m16.22-6.72-1.42 1.42M6.7 17.3l-1.42 1.42m13.44 0L17.3 17.3M6.7 6.7 5.28 5.28" /></svg>
+            <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.6 8.6 0 0 1 8.9 3.8 8.7 8.7 0 1 0 20.2 15.1Z" /></svg>
+            <span class="theme-label">Switch to light mode</span>
+          </button>
+          <button type="button" class="btn-secondary export-button" onclick="exportCsv()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V17" /></svg>
+            <span>Export CSV</span>
+          </button>
+          <div class="profile-chip">
+            <span class="profile-avatar" aria-hidden="true">L</span>
+            <span id="userBadge" class="profile-name">Your workspace</span>
+          </div>
+          <button type="button" class="btn-icon logout-button" onclick="logout()" aria-label="Log out" title="Log out">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H5.5A1.5 1.5 0 0 0 4 6.5v11A1.5 1.5 0 0 0 5.5 19H10m5-3 4-4-4-4m4 4H9" /></svg>
+          </button>
+        </div>
+      </header>
+
+      <main id="overview" class="dashboard-content">
+        <section class="page-heading animate__animated animate__fadeIn">
+          <div>
+            <p class="eyebrow">YOUR PROSPECTING DESK</p>
+            <h1>Build a pipeline with <span>better-fit leads.</span></h1>
+            <p class="page-subtitle">Discover promising companies, understand their fit, and make your next move with confidence.</p>
+          </div>
+          <a class="btn-primary heading-cta" href="#discover">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14" /></svg>
+            <span>New discovery</span>
+          </a>
+        </section>
+
+        <section class="feature-banner animate__animated animate__fadeInUp" aria-label="Lead discovery">
+          <div class="feature-copy">
+            <span class="feature-kicker"><span class="live-dot"></span> AI-POWERED PROSPECTING</span>
+            <h2>Less searching.<br /><span>More meaningful connections.</span></h2>
+            <p>Give your agent a target and let it surface, score, and personalize your next opportunities.</p>
+            <a class="feature-link" href="#discover">Start a discovery <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="feature-art" aria-hidden="true">
+            <div class="art-orbit orbit-one"></div>
+            <div class="art-orbit orbit-two"></div>
+            <div class="art-glow"></div>
+            <div class="art-core"><svg viewBox="0 0 48 48" fill="none"><path d="M24 5.5 29 19l13.5 5L29 29l-5 13.5L19 29 5.5 24 19 19l5-13.5Z" fill="currentColor" /><circle cx="37.5" cy="10.5" r="3" fill="currentColor" opacity=".65" /></svg></div>
+            <span class="art-tag tag-one">DISCOVER</span>
+            <span class="art-tag tag-two">QUALIFY</span>
+            <span class="art-tag tag-three">CONNECT</span>
+          </div>
+        </section>
+
+        <section class="stats-grid" aria-label="Lead statistics">
+          <article class="stat-card animate__animated animate__fadeInUp">
+            <div class="stat-top"><span class="stat-icon icon-violet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h16M6.5 16V9m5 7V4.5m5 11.5v-4" /></svg></span><span class="stat-caption">ALL SAVED LEADS</span></div>
+            <strong id="statTotal">0</strong>
+            <span class="stat-foot">In your workspace</span>
+          </article>
+          <article class="stat-card animate__animated animate__fadeInUp animate-delay-1">
+            <div class="stat-top"><span class="stat-icon icon-mint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.4 5.2 5.7.7-4.2 4 .9 5.7-4.8-2.8-5.1 2.8 1.1-5.7-4.1-4 5.7-.7L12 3Z" /></svg></span><span class="stat-caption">HIGH FIT</span></div>
+            <strong id="statHighFit">0</strong>
+            <span class="stat-foot">Scored 75% or higher</span>
+          </article>
+          <article class="stat-card animate__animated animate__fadeInUp animate-delay-2">
+            <div class="stat-top"><span class="stat-icon icon-blue"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2" /><path d="m5 7 7 5.5L19 7" /></svg></span><span class="stat-caption">CONTACT DETAILS</span></div>
+            <strong id="statEmails">0</strong>
+            <span class="stat-foot">Leads with an email address</span>
+          </article>
+        </section>
+
+        <section class="workspace-grid">
+          <aside id="discover" class="panel discovery-panel">
+            <div class="panel-heading">
+              <span class="panel-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z" /></svg></span>
+              <div><p class="eyebrow">AI DISCOVERY</p><h2>Find your next lead</h2></div>
+            </div>
+            <p class="panel-description">Describe who you want to reach. Your agent will do the research.</p>
+
+            <form id="discoveryForm" class="stack discovery-form">
+              <div class="field-group">
+                <label for="nicheInput">Target industry</label>
+                <input type="text" id="nicheInput" required placeholder="e.g. B2B SaaS, logistics" />
+              </div>
+              <div class="field-group">
+                <label for="locationInput">Location</label>
+                <input type="text" id="locationInput" required placeholder="e.g. Bengaluru, Austin" />
+              </div>
+              <div class="field-group">
+                <label for="icpInput">Ideal customer profile</label>
+                <textarea id="icpInput" rows="3" required placeholder="What does your best-fit customer look like?"></textarea>
+              </div>
+              <div class="field-group">
+                <label for="offerInput">Your offer</label>
+                <textarea id="offerInput" rows="3" required placeholder="What value can you bring to them?"></textarea>
+              </div>
+              <div class="form-bottom-row">
+                <div class="field-group count-field">
+                  <label for="countSelect">Lead volume</label>
+                  <select id="countSelect">
+                    <option value="4">4 leads</option>
+                    <option value="6" selected>6 leads</option>
+                    <option value="10">10 leads</option>
+                  </select>
+                </div>
+                <label class="checkbox-row">
+                  <input type="checkbox" id="saveToDbCheck" checked />
+                  <span>Save to library</span>
+                </label>
+              </div>
+              <button type="submit" id="runAgentBtn" class="btn-primary run-button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z" /></svg>
+                <span>Run lead discovery</span>
+                <span class="button-arrow" aria-hidden="true">↗</span>
+              </button>
+            </form>
+            <p id="agentStatus" class="status-msg" role="status" aria-live="polite"></p>
+          </aside>
+
+          <section id="leads" class="lead-library">
+            <div class="library-heading">
+              <div><p class="eyebrow">YOUR PIPELINE</p><h2>Lead library</h2><p class="library-subtitle">Review your prospects and keep the momentum going.</p></div>
+              <span class="library-marker"><span class="live-dot"></span> PRIVATE WORKSPACE</span>
+            </div>
+            <div class="toolbar">
+              <label class="search-field" for="searchInput">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.5 4.5" /></svg>
+                <input type="search" id="searchInput" placeholder="Search companies, niche, location..." oninput="renderLeads()" />
+              </label>
+              <label class="filter-field" for="statusFilter">
+                <span class="visually-hidden">Filter by lead status</span>
+                <select id="statusFilter" onchange="renderLeads()">
+                  <option value="all">All statuses</option>
+                  <option value="new">New</option>
+                  <option value="contacted">Contacted</option>
+                  <option value="qualified">Qualified</option>
+                  <option value="archived">Archived</option>
+                </select>
+              </label>
+            </div>
+            <div id="leadsList" class="leads-grid"></div>
+          </section>
+        </section>
+        <footer class="page-footer"><span>Leadflow Intelligence</span><span>Make your next conversation count.</span></footer>
+      </main>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

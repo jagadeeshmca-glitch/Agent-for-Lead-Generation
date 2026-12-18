@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0c0b12" />
+  <title>Welcome | Leadflow</title>
+  <script>
+    try {
+      document.documentElement.dataset.theme = localStorage.getItem('leadgen_theme') || 'dark';
+    } catch {
+      document.documentElement.dataset.theme = 'dark';
+    }
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="auth-page">
+  <header class="auth-topbar">
+    <a class="brand-link" href="login.html" aria-label="Leadflow home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 2.8 14.5 9.5 21.2 12l-6.7 2.5L12 21.2l-2.5-6.7L2.8 12l6.7-2.5L12 2.8Z" fill="currentColor" /><circle cx="18.8" cy="5.2" r="1.5" fill="currentColor" opacity=".65" /></svg>
+      </span>
+      <span class="brand-name">leadflow<span class="brand-period">.</span><small>INTELLIGENCE</small></span>
+    </a>
+    <button type="button" id="themeToggle" class="theme-toggle" aria-label="Switch to light mode">
+      <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.7" /><path d="M12 2.5v2m0 15v2m9.5-9.5h-2m-15 0h-2m16.22-6.72-1.42 1.42M6.7 17.3l-1.42 1.42m13.44 0L17.3 17.3M6.7 6.7 5.28 5.28" /></svg>
+      <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.6 8.6 0 0 1 8.9 3.8 8.7 8.7 0 1 0 20.2 15.1Z" /></svg>
+      <span class="theme-label">Switch to light mode</span>
+    </button>
+  </header>
+
+  <main class="auth-layout">
+    <section class="auth-story animate__animated animate__fadeInLeft">
+      <p class="eyebrow"><span class="live-dot"></span> A CLEARER WAY TO GROW</p>
+      <h1>Find the right people.<br /><span>Start the right conversations.</span></h1>
+      <p class="auth-intro">A thoughtful prospecting workspace to uncover promising companies, understand their fit, and turn research into real outreach.</p>
+
+      <div class="auth-art" aria-hidden="true">
+        <div class="auth-art-glow"></div>
+        <div class="auth-ring ring-a"></div>
+        <div class="auth-ring ring-b"></div>
+        <div class="auth-insight insight-main">
+          <div class="insight-top"><span class="insight-mark"><svg viewBox="0 0 24 24"><path d="m12 3 2 6.2 6.2 2-6.2 2L12 19.5l-2-6.3-6.2-2 6.2-2L12 3Z" /></svg></span><span>FIT ANALYSIS</span><span class="insight-dots">•••</span></div>
+          <div class="insight-company"><span class="company-mark">N</span><div><strong>Northstar Labs</strong><small>Technology · Bengaluru</small></div></div>
+          <div class="insight-score"><span>Ideal customer fit</span><strong>92<span>%</span></strong></div>
+          <div class="score-track"><span></span></div>
+          <div class="insight-tags"><span>Strong growth</span><span>Great match</span></div>
+        </div>
+        <div class="floating-note note-top"><span class="note-check">✓</span><span><strong>Right-fit prospect</strong><small>Ready for review</small></span></div>
+        <div class="floating-note note-bottom"><span class="note-spark">✦</span><span><strong>Personalized outreach</strong><small>Research-backed</small></span></div>
+      </div>
+      <div class="auth-footnote"><span class="footnote-line"></span> Research smarter. Reach out with purpose.</div>
+    </section>
+
+    <section class="auth-panel-wrap animate__animated animate__fadeInUp">
+      <div class="auth-card">
+        <div class="auth-card-heading">
+          <p class="eyebrow">YOUR WORKSPACE AWAITS</p>
+          <h2>Welcome back<span class="brand-period">.</span></h2>
+          <p class="muted">Sign in or create an account to continue.</p>
+        </div>
+
+        <div class="tab-bar" role="tablist" aria-label="Account access">
+          <button type="button" id="tabLogin" class="tab-btn active" role="tab" aria-selected="true" aria-controls="authForm" onclick="switchAuthTab('login')">Sign in</button>
+          <button type="button" id="tabRegister" class="tab-btn" role="tab" aria-selected="false" aria-controls="authForm" onclick="switchAuthTab('register')">Create account</button>
+        </div>
+
+        <form id="authForm" class="stack">
+          <div id="nameGroup" class="field-group hidden">
+            <label for="nameInput">Full name</label>
+            <input type="text" id="nameInput" autocomplete="name" placeholder="Alex Morgan" />
+          </div>
+          <div class="field-group">
+            <label for="emailInput">Work email</label>
+            <input type="email" id="emailInput" autocomplete="email" required placeholder="you@company.com" />
+          </div>
+          <div class="field-group">
+            <label for="passwordInput">Password</label>
+            <input type="password" id="passwordInput" autocomplete="current-password" required placeholder="Enter your password" />
+          </div>
+          <button type="submit" id="authSubmitBtn" class="btn-primary auth-submit">Sign in <span aria-hidden="true">→</span></button>
+        </form>
+
+        <p id="authMessage" class="status-msg" role="status" aria-live="polite"></p>
+        <div class="auth-assurance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5.3c0 4.3 2.9 7.7 7 9.7 4.1-2 7-5.4 7-9.7V6l-7-3Z" /><path d="m9 12 2 2 4-4" /></svg><span>Your prospecting workspace, all in one place.</span></div>
+      </div>
+      <p class="auth-legal">By continuing, you agree to use Leadflow responsibly and respect the people you contact.</p>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

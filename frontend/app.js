@@ -72,9 +72,25 @@ async function apiRequest(path, options = {}) {
     ...options,
     headers
   });
-  const data = await res.json();
+
+  const contentType = res.headers.get('content-type') || '';
+  let data = null;
+  if (contentType.includes('application/json')) {
+    try {
+      data = await res.json();
+    } catch {
+      data = null;
+    }
+  } else {
+    const message = await res.text().catch(() => '');
+    data = message ? { message } : null;
+  }
+
   if (!res.ok) {
-    throw new Error(data.message || 'Request failed');
+    throw new Error(data?.message || `Request failed (HTTP ${res.status}).`);
+  }
+  if (!data) {
+    throw new Error('The server returned an invalid response. Please try again.');
   }
   return data;
 }
@@ -150,7 +166,7 @@ if (discoveryForm) {
     const statusEl = document.getElementById('agentStatus');
     const btn = document.getElementById('runAgentBtn');
     btn.disabled = true;
-    statusEl.textContent = 'Searching, scraping, and scoring leads...';
+    statusEl.textContent = 'Searching, inspecting websites, and scoring leads. This can take up to about 40 seconds.';
 
     const payload = {
       niche: document.getElementById('nicheInput').value.trim(),
@@ -174,7 +190,10 @@ if (discoveryForm) {
       }
       statusEl.textContent = `Completed: ${data.count} leads processed.`;
     } catch (err) {
-      statusEl.textContent = `Error: ${err.message}`;
+      const message = err instanceof TypeError
+        ? 'Unable to reach the server. Check your connection and try again.'
+        : err.message;
+      statusEl.textContent = `Error: ${message}`;
     } finally {
       btn.disabled = false;
     }

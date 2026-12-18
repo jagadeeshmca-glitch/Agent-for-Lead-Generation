@@ -9,7 +9,18 @@ function getClient() {
     throw new Error('GEMINI_API_KEY is not configured in backend/.env');
   }
 
-  return new GoogleGenAI({ apiKey });
+  const configuredTimeout = Number(process.env.GEMINI_TIMEOUT_MS);
+  const timeout = Number.isFinite(configuredTimeout) && configuredTimeout > 0
+    ? configuredTimeout
+    : 22000;
+
+  return new GoogleGenAI({
+    apiKey,
+    httpOptions: {
+      timeout,
+      retryOptions: { attempts: 1 }
+    }
+  });
 }
 
 function getModelName() {

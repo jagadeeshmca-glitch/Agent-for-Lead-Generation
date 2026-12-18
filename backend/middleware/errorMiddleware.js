@@ -19,12 +19,19 @@ function errorHandler(err, _req, res, _next) {
     providerCode === 'RESOURCE_EXHAUSTED' ||
     /quota|rate limit|resource exhausted/i.test(String(err?.message || err));
 
-  const statusCode = isQuotaError ? 429 : (err.statusCode || 500);
+  const isTimeoutError =
+    err?.name === 'TimeoutError' ||
+    err?.name === 'AbortError' ||
+    /timed? ?out|timeout/i.test(String(err?.message || ''));
+
+  const statusCode = isQuotaError ? 429 : (isTimeoutError ? 504 : (err.statusCode || 500));
   let message = err.message || 'Internal server error';
 
   if (isQuotaError) {
     message =
       'Gemini API quota or rate limit exceeded. Check the API quota and billing in Google AI Studio, then try again.';
+  } else if (isTimeoutError) {
+    message = 'An external service took too long to respond. Please try again in a moment.';
   }
 
   console.error('[Error]', err);

@@ -87,6 +87,13 @@ if (authForm) {
     document.getElementById('passwordInput').value = '';
   };
 
+  [document.getElementById('emailInput'), document.getElementById('passwordInput')].forEach((field) => {
+    field.addEventListener('focus', () => {
+      field.value = '';
+      field.removeAttribute('readonly');
+    }, { once: true });
+  });
+
   clearAuthFields();
   window.addEventListener('pageshow', clearAuthFields);
 
